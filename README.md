@@ -9,23 +9,17 @@ A modular ROS 2 computer vision and machine learning system designed to evaluate
 The system is structured as a decoupled ROS 2 node graph communicating over standard topics, supporting both **Inference** and **Data Gathering** modes.
 
 ```mermaid
-flowchart LR
-    A["<b>video_source_node</b><br/>OpenCV VideoCapture"] -->|"/camera/image_raw"| B["<b>pose_estimator_node</b><br/>MediaPipe PoseLandmarker"]
+flowchart TD
+    A["video_source_node<br/>OpenCV VideoCapture"] -->|"/camera/image_raw"| B["pose_estimator_node<br/>MediaPipe PoseLandmarker"]
 
-    B -->|"/pose/image_annotated"| G["<b>web_viewer_node</b><br/>MJPEG HTTP Server :8080"]
-    G --> H(["Browser Preview<br/>http://localhost:8080"])
-
-    B -->|"/shot/features<br/><i>dip, release, kinetic chain</i>"| D["<b>shot_classifier_node</b>"]
+    B -->|"/shot/features<br/>calculate_angle & Kinetic Chain"| D["shot_classifier_node"]
     D -->|"/shot/verdict"| B
 
-    subgraph Modes ["Shot Classifier Modes"]
-        direction TB
-        F["<b>Inference</b> (gather_data = false)<br/>RandomForestClassifier (model.pkl)"]
-        E[("<b>Data Gathering</b> (gather_data = true)<br/>Append to dataset.csv")]
-    end
+    D -->|"gather_data = false"| F["RandomForestClassifier<br/>model.pkl"]
+    D -->|"gather_data = true"| E[("Append to dataset.csv")]
 
-    D --> F
-    D --> E
+    B -->|"/pose/image_annotated"| G["web_viewer_node<br/>MJPEG HTTP Server :8080"]
+    G --> H(["Browser Preview<br/>http://localhost:8080"])
 ```
 
 ---
