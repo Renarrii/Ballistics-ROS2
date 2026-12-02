@@ -147,3 +147,4 @@ Build and run the `dev` stage to execute the `pytest` suite:
 ```bash
 docker build --target dev -t ballistics:dev .
 docker run --rm ballistics:dev
+```
