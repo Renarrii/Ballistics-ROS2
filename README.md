@@ -10,16 +10,21 @@ The system is structured as a decoupled ROS 2 node graph communicating over stan
 
 ```mermaid
 flowchart TD
-    A["video_source_node<br/>OpenCV VideoCapture"] -->|"/camera/image_raw"| B["pose_estimator_node<br/>MediaPipe PoseLandmarker"]
+    A["video_source_node\nOpenCV VideoCapture"] -->|"/camera/image_raw"| B["pose_estimator_node\nMediaPipe PoseLandmarker"]
 
-    B -->|"/shot/features<br/>calculate_angle & Kinetic Chain"| D["shot_classifier_node"]
-    D -->|"/shot/verdict"| B
+    B -->|"calculate_angle & Kinetic Chain"| C[/"/shot/features"/]
+    C --> D("shot_classifier_node")
 
-    D -->|"gather_data = false"| F["RandomForestClassifier<br/>model.pkl"]
-    D -->|"gather_data = true"| E[("Append to dataset.csv")]
+    subgraph Classifier [" "]
+        direction LR
+        D -->|"gather_data = true"| E[("Append to dataset.csv")]
+        D -->|"gather_data = false"| F["RandomForestClassifier\nmodel.pkl"]
+    end
 
-    B -->|"/pose/image_annotated"| G["web_viewer_node<br/>MJPEG HTTP Server :8080"]
-    G --> H(["Browser Preview<br/>http://localhost:8080"])
+    Classifier -->|"/shot/verdict"| B
+
+    B -->|"/pose/image_annotated"| G["web_viewer_node\nMJPEG HTTP Server :8080"]
+    G --> H(["Browser Preview\nhttp://localhost:8080"])
 ```
 
 ---
