@@ -1,0 +1,13 @@
+services:
+  ballistics:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ballistics_ros:latest
+    container_name: ballistics_ros
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/ros2_ws
+    stdin_open: true
+    tty: true
