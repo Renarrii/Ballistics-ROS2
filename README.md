@@ -8,23 +8,32 @@ A modular ROS 2 computer vision and machine learning system designed to evaluate
 
 The system is structured as a decoupled ROS 2 node graph communicating over standard topics, supporting both **Inference** and **Data Gathering** modes.
 
-```mermaid
-flowchart TD
-    A["video_source_node\nOpenCV VideoCapture"] -->|"/camera/image_raw"| B["pose_estimator_node\nMediaPipe PoseLandmarker"]
-
-    B -->|"calculate_angle & Kinetic Chain"| C[/"/shot/features"/]
-    C --> D("shot_classifier_node")
-
-    subgraph Classifier [" "]
-        direction LR
-        D -->|"gather_data = true"| E[("Append to dataset.csv")]
-        D -->|"gather_data = false"| F["RandomForestClassifier\nmodel.pkl"]
-    end
-
-    Classifier -->|"/shot/verdict"| B
-
-    B -->|"/pose/image_annotated"| G["web_viewer_node\nMJPEG HTTP Server :8080"]
-    G --> H(["Browser Preview\nhttp://localhost:8080"])
+```text
+           ┌──────────────────────────────────┐
+           │        video_source_node         │
+           │       OpenCV VideoCapture        │
+           └────────────────┬─────────────────┘
+                            │ /camera/image_raw
+                            ▼
+           ┌──────────────────────────────────┐  /pose/image_annotated
+  ┌───────►│       pose_estimator_node        │────────────────────┐
+  │        │     MediaPipe PoseLandmarker     │                    │
+  │        └────────────────┬─────────────────┘                    ▼
+  │ /shot/verdict           │ /shot/features          ┌──────────────────────────┐
+  │                         │ (calculate_angle &      │     web_viewer_node      │
+  │                         │  Kinetic Chain)         │ MJPEG HTTP Server :8080  │
+  │                         ▼                         └────────────┬─────────────┘
+  │        ┌──────────────────────────────────┐                    │
+  │        │       shot_classifier_node       │                    ▼
+  │        └───────┬──────────────────────┬───┘       ┌──────────────────────────┐
+  │    gather_data │          gather_data │           │     Browser Preview      │
+  │        = false │               = true │           │  http://localhost:8080   │
+  │                ▼                      ▼           └──────────────────────────┘
+  │    ┌────────────────────────┐  ┌──────────────┐
+  │    │ RandomForestClassifier │  │  Append to   │
+  │    │       model.pkl        │  │ dataset.csv  │
+  │    └───────────┬────────────┘  └──────┬───────┘
+  └────────────────┴──────────────────────┘
 ```
 
 ---
@@ -138,4 +147,3 @@ Build and run the `dev` stage to execute the `pytest` suite:
 ```bash
 docker build --target dev -t ballistics:dev .
 docker run --rm ballistics:dev
-```
